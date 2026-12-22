@@ -4,5 +4,78 @@
 
 {% block content %}
     <h1>Каталог товаров</h1>
-    <p class="empty">Товары не найдены</p>
+    <form method="get" action="{{ url_for('catalog') }}">
+        {% for key, label, all_label, options in [
+            ('category', 'Категория', 'Все категории', categories),
+            ('material', 'Материал', 'Все материалы', materials)
+        ] %}
+            <label>{{ label }}
+                <select name="{{ key }}">
+                    <option value="">{{ all_label }}</option>
+                    {% if filters[key] and filters[key] not in options %}
+                        <option value="{{ filters[key] }}" selected>{{ filters[key] }}</option>
+                    {% endif %}
+                    {% for option in options %}
+                        <option value="{{ option }}"{% if filters[key] == option %} selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        {% endfor %}
+        <label>Цена от, ₽
+            <input name="min_price" inputmode="decimal" value="{{ filters.min_price }}">
+        </label>
+        <label>Цена до, ₽
+            <input name="max_price" inputmode="decimal" value="{{ filters.max_price }}">
+        </label>
+        <label>Сортировка
+            <select name="sort">
+                <option value="">По умолчанию</option>
+                <option value="price_asc"{% if filters.sort == 'price_asc' %} selected{% endif %}>Сначала дешевле</option>
+                <option value="price_desc"{% if filters.sort == 'price_desc' %} selected{% endif %}>Сначала дороже</option>
+            </select>
+        </label>
+        <button>Применить</button>
+        <a href="{{ url_for('catalog') }}">Сбросить</a>
+    </form>
+    {% if error %}
+        <p role="alert">{{ error }}</p>
+    {% else %}
+        <p>Найдено товаров: {{ total }}</p>
+        <div class="products">
+            {% for product in products %}
+                <article>
+                    <span>{{ product.category }}</span>
+                    <h2>{{ product.name }}</h2>
+                    {% if product.material and product.material|trim %}
+                        <span>Материал: {{ product.material }}</span>
+                    {% endif %}
+                    <strong>{{ product.price|money }}</strong>
+                    {% if product.stock %}
+                        <span class="available">В наличии: {{ product.stock }} шт.</span>
+                    {% else %}
+                        <span>Нет в наличии</span>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p class="empty">Товары не найдены</p>
+            {% endfor %}
+        </div>
+        {% if pages > 1 %}
+            <nav aria-label="Страницы каталога">
+                {% if page > 1 %}
+                    <a href="{{ url_for('catalog', page=page-1, **params) }}">Назад</a>
+                {% endif %}
+                {% for number in range(1, pages + 1) %}
+                    {% if number == page %}
+                        <span aria-current="page">{{ number }}</span>
+                    {% else %}
+                        <a href="{{ url_for('catalog', page=number, **params) }}">{{ number }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if page < pages %}
+                    <a href="{{ url_for('catalog', page=page+1, **params) }}">Далее</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
 {% endblock %}
