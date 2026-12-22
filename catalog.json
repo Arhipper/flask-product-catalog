@@ -1,0 +1,244 @@
+[
+  {
+    "external_id": "SKU-101",
+    "name": "Чайник заварочный",
+    "category": "Посуда",
+    "price": 1850,
+    "stock": 5,
+    "active": true,
+    "attributes": {
+      "material": "Стекло",
+      "volume_ml": 750
+    }
+  },
+  {
+    "external_id": "SKU-102",
+    "name": "Кружка",
+    "category": "Посуда",
+    "price": 450,
+    "stock": 12,
+    "active": true,
+    "attributes": {
+      "material": "Керамика",
+      "volume_ml": 350
+    }
+  },
+  {
+    "external_id": "SKU-103",
+    "name": "Тарелка обеденная",
+    "category": "Посуда",
+    "price": 650,
+    "stock": 8,
+    "active": true,
+    "attributes": {
+      "material": "Фарфор",
+      "diameter_cm": 26
+    }
+  },
+  {
+    "external_id": "SKU-104",
+    "name": "Салатник",
+    "category": "Посуда",
+    "price": 850,
+    "stock": 0,
+    "active": true,
+    "attributes": {
+      "material": "Стекло",
+      "volume_ml": 1500
+    }
+  },
+  {
+    "external_id": "SKU-105",
+    "name": "Набор стаканов",
+    "category": "Посуда",
+    "price": 1200,
+    "stock": 7,
+    "active": true,
+    "attributes": {
+      "material": "Стекло",
+      "volume_ml": 250,
+      "pieces": 6
+    }
+  },
+  {
+    "external_id": "SKU-106",
+    "name": "Чашка кофейная",
+    "category": "Посуда",
+    "price": 450,
+    "stock": 2,
+    "active": true,
+    "attributes": {
+      "material": "Фарфор",
+      "volume_ml": 180
+    }
+  },
+  {
+    "external_id": "SKU-107",
+    "name": "Кастрюля",
+    "category": "Кухонная утварь",
+    "price": 3200,
+    "stock": 6,
+    "active": true,
+    "attributes": {
+      "material": "Сталь",
+      "volume_ml": 3000
+    }
+  },
+  {
+    "external_id": "SKU-108",
+    "name": "Сковорода",
+    "category": "Кухонная утварь",
+    "price": 2800,
+    "stock": 1,
+    "active": true,
+    "attributes": {
+      "material": "Алюминий",
+      "diameter_cm": 28
+    }
+  },
+  {
+    "external_id": "SKU-109",
+    "name": "Сотейник",
+    "category": "Кухонная утварь",
+    "price": 3500,
+    "stock": 4,
+    "active": true,
+    "attributes": {
+      "material": "Сталь",
+      "diameter_cm": 24
+    }
+  },
+  {
+    "external_id": "SKU-110",
+    "name": "Ковш",
+    "category": "Кухонная утварь",
+    "price": 1400,
+    "stock": 0,
+    "active": true,
+    "attributes": {
+      "material": "Сталь",
+      "volume_ml": 1000
+    }
+  },
+  {
+    "external_id": "SKU-111",
+    "name": "Доска разделочная",
+    "category": "Кухонная утварь",
+    "price": 750,
+    "stock": 11,
+    "active": true,
+    "attributes": {
+      "material": "Дерево",
+      "length_cm": 35,
+      "width_cm": 25
+    }
+  },
+  {
+    "external_id": "SKU-112",
+    "name": "Лопатка",
+    "category": "Кухонная утварь",
+    "price": 350,
+    "stock": 15,
+    "active": true,
+    "attributes": {
+      "material": "Силикон",
+      "length_cm": 30
+    }
+  },
+  {
+    "external_id": "SKU-113",
+    "name": "Контейнер",
+    "category": "Хранение",
+    "price": 550,
+    "stock": 8,
+    "active": true,
+    "attributes": {
+      "material": "Пластик",
+      "volume_ml": 1000
+    }
+  },
+  {
+    "external_id": "SKU-114",
+    "name": "Банка для круп",
+    "category": "Хранение",
+    "price": 850,
+    "stock": 9,
+    "active": true,
+    "attributes": {
+      "material": "Стекло",
+      "volume_ml": 1500
+    }
+  },
+  {
+    "external_id": "SKU-115",
+    "name": "Хлебница",
+    "category": "Хранение",
+    "price": 2100,
+    "stock": 3,
+    "active": true,
+    "attributes": {
+      "material": "Дерево",
+      "length_cm": 40
+    }
+  },
+  {
+    "external_id": "SKU-116",
+    "name": "Бутылка для воды",
+    "category": "Хранение",
+    "price": 999.90,
+    "stock": 6,
+    "active": true,
+    "attributes": {
+      "material": "Стекло",
+      "volume_ml": 500
+    }
+  },
+  {
+    "external_id": "SKU-117",
+    "name": "Термос",
+    "category": "Хранение",
+    "price": 2300,
+    "stock": 1,
+    "active": true,
+    "attributes": {
+      "material": "Сталь",
+      "volume_ml": 1000
+    }
+  },
+  {
+    "external_id": "SKU-118",
+    "name": "Органайзер",
+    "category": "Хранение",
+    "price": 1100,
+    "stock": 4,
+    "active": true,
+    "attributes": {
+      "material": "Пластик",
+      "compartments": 6
+    }
+  },
+  {
+    "external_id": "SKU-119",
+    "name": "Миска",
+    "category": "Посуда",
+    "price": 600,
+    "stock": 5,
+    "active": false,
+    "attributes": {
+      "material": "Керамика",
+      "volume_ml": 600
+    }
+  },
+  {
+    "external_id": "SKU-120",
+    "name": "Кувшин",
+    "category": "Посуда",
+    "price": 1500,
+    "stock": 7,
+    "active": false,
+    "attributes": {
+      "material": "Стекло",
+      "volume_ml": 1800
+    }
+  }
+]
