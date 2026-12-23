@@ -1,6 +1,7 @@
 import os
 import re
 import secrets
+import sqlite3
 from contextlib import closing
 from decimal import Decimal
 
@@ -10,6 +11,7 @@ from werkzeug.exceptions import BadRequest, HTTPException
 from cart import get_cart, product_state, update_cart
 from catalog import SORT_OPTIONS, get_filters, get_products
 from db import get_connection
+from orders import create_order, validate_customer
 
 app = Flask(__name__)
 app.config.update(
@@ -69,7 +71,7 @@ def catalog():
     )
 
 
-def cart_error(message, status, **details):
+def api_error(message, status, **details):
     return jsonify(success=False, message=message, **details), status
 
 
@@ -94,24 +96,31 @@ def read_cart():
     return jsonify(success=True, **state)
 
 
-@app.post("/api/cart/add", defaults={"add": True})
-@app.post("/api/cart/update", defaults={"add": False})
-def change_cart(add):
+def json_object():
     if not request.is_json:
-        return cart_error("Ожидается Content-Type application/json", 415)
+        return None, api_error("Ожидается Content-Type application/json", 415)
     try:
         data = request.get_json()
     except BadRequest:
-        return cart_error("Некорректный JSON", 400)
+        return None, api_error("Некорректный JSON", 400)
     if not isinstance(data, dict):
-        return cart_error("Ожидается JSON-объект", 400)
+        return None, api_error("Ожидается JSON-объект", 400)
 
+    return data, None
+
+
+@app.post("/api/cart/add", defaults={"add": True})
+@app.post("/api/cart/update", defaults={"add": False})
+def change_cart(add):
+    data, error = json_object()
+    if error:
+        return error
     product_id = data.get("product_id")
     if type(product_id) is not int or not 1 <= product_id < 2**63:
-        return cart_error("Некорректный product_id", 400)
+        return api_error("Некорректный product_id", 400)
     quantity = None if add else data.get("quantity")
     if not add and (type(quantity) is not int or not 0 <= quantity < 2**63):
-        return cart_error("Некорректное количество", 400)
+        return api_error("Некорректное количество", 400)
 
     cart = session.get("cart", {}).copy()
     with closing(get_connection()) as connection:
@@ -120,9 +129,35 @@ def change_cart(add):
         except (LookupError, ValueError) as error:
             status = 404 if isinstance(error, LookupError) else 409
             details = product_state(connection, product_id)
-            return cart_error(str(error), status, **details)
+            return api_error(str(error), status, **details)
     session["cart"] = cart
     return jsonify(success=True, **state)
+
+
+@app.post("/api/orders")
+def checkout():
+    data, error = json_object()
+    if error:
+        return error
+    try:
+        customer = validate_customer(data)
+    except ValueError as exc:
+        return api_error(str(exc), 400)
+    cart = session.get("cart", {})
+    try:
+        with closing(get_connection()) as connection:
+            result = create_order(connection, cart, customer)
+    except ValueError as exc:
+        return api_error(str(exc), 409 if cart else 400)
+    except sqlite3.Error as exc:
+        code = getattr(exc, "sqlite_errorcode", 0) & 255
+        if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+            return api_error("База данных занята. Попробуйте позже.", 503)
+        return api_error("Ошибка при оформлении заказа.", 500)
+
+    session.pop("cart", None)
+    message = f"Заказ №{result['order_id']} успешно оформлен"
+    return jsonify(success=True, message=message, **result), 201
 
 
 if __name__ == "__main__":

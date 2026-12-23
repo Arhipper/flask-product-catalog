@@ -97,7 +97,8 @@ article strong {
     gap: 12px;
 }
 
-.filters label {
+.filters label,
+.order-form label {
     min-width: 0;
     font-size: 0.875rem;
     font-weight: 600;
@@ -105,6 +106,7 @@ article strong {
 
 .filters select,
 .filters input,
+.order-form input,
 button {
     display: block;
     height: 42px;
@@ -118,6 +120,7 @@ button {
 
 .filters select,
 .filters input,
+.order-form input,
 .filters button {
     padding: 0 8px;
     width: 100%;
@@ -327,4 +330,37 @@ dialog::backdrop {
     #continue {
         width: 100%;
     }
+}
+
+.order-form:not([hidden]) {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #dfe3e7;
+}
+
+.order-form span {
+    color: #566270;
+    font-size: 0.9375rem;
+}
+
+@media (min-width: 600px) {
+    .order-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .order-form > :is(label:first-child, span, button) {
+        grid-column: 1 / -1;
+    }
+}
+
+#confirmation:empty {
+    display: none;
+}
+
+#confirmation {
+    white-space: pre-line;
+    color: #16704c;
+    font-weight: 600;
 }

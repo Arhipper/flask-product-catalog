@@ -4,6 +4,9 @@ const list = document.querySelector("#items");
 const notice = document.querySelector("#notice");
 const errorBox = document.querySelector("#cart-error");
 const addButtons = document.querySelectorAll(".add");
+const form = document.querySelector(".order-form");
+const submit = form.querySelector("button");
+const confirmation = document.querySelector("#confirmation");
 let busy = false;
 let timer;
 
@@ -103,6 +106,7 @@ function renderCart(cart) {
         }
     }
 
+    form.hidden = !cart.items.length || !cart.can_checkout;
     list.replaceChildren(...cart.items.map(renderItem));
     if (!cart.items.length) list.append(element("p", "Корзина пока пуста"));
     document.querySelector("#total").textContent = "Итого: " + formatMoney(cart.total_price);
@@ -135,13 +139,22 @@ async function requestCart(path, body) {
     return data;
 }
 
+function lockControls() {
+    busy = true;
+    openerButton.disabled = true;
+    showMessage("");
+    const enabled = document.querySelectorAll(".add:enabled, #items button:enabled, .order-form :enabled");
+    enabled.forEach(button => button.disabled = true);
+    return () => {
+        busy = false;
+        openerButton.disabled = false;
+        enabled.forEach(button => button.disabled = false);
+    };
+}
+
 async function loadCart(path = "", body) {
     if (busy) return;
-    busy = true;
-    openerButton.disabled = !dialog.open;
-    showMessage("");
-    const enabled = document.querySelectorAll(".add:enabled, #items button:enabled");
-    enabled.forEach(button => button.disabled = true);
+    const unlock = lockControls();
     let cart;
     let rejected;
     try {
@@ -163,15 +176,73 @@ async function loadCart(path = "", body) {
         }
         showMessage(message, true);
     } finally {
-        busy = false;
-        openerButton.disabled = false;
-        enabled.forEach(button => button.disabled = false);
+        unlock();
         if (cart) renderCart(cart);
         if (rejected && !cart?.items.some(item => item.product_id === rejected.product_id)) {
             updateProductCard(rejected);
         }
     }
 }
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (busy || form.hidden) return;
+    const customer = Object.fromEntries(new FormData(form));
+    if (!customer.phone.trim() && !customer.email.trim()) {
+        showMessage("Укажите телефон или электронную почту.", true);
+        errorBox.scrollIntoView({block: "nearest"});
+        return;
+    }
+
+    const unlock = lockControls();
+    submit.textContent = "Оформляем заказ…";
+    let cart;
+    let order;
+    try {
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(customer)
+        });
+        const data = await response.json();
+        if (!response.ok && data?.success === false && typeof data.message === "string") {
+            let message = data.message;
+            if (response.status === 409) {
+                try {
+                    cart = await requestCart("");
+                } catch {
+                    message += " Не удалось обновить корзину.";
+                }
+            }
+            showMessage(message, true);
+        } else if (response.status === 201 && data?.success === true
+            && Number.isInteger(data.order_id) && data.order_id > 0
+            && Number.isInteger(data.total_price) && data.total_price >= 0
+            && typeof data.message === "string" && Array.isArray(data.products)
+            && data.products.length && data.products.every(p => Number.isInteger(p?.product_id)
+                && Number.isInteger(p.stock) && p.stock >= 0 && typeof p.active === "boolean")) {
+            order = data;
+        } else {
+            throw new Error();
+        }
+    } catch {
+        showMessage("Не удалось подтвердить результат. Заказ мог быть создан.", true);
+    } finally {
+        unlock();
+        submit.textContent = "Оформить заказ";
+    }
+
+    if (order) {
+        form.reset();
+        renderCart({items: [], cart_count: 0, total_price: 0, can_checkout: false});
+        for (const product of order.products) updateProductCard({...product, quantity: 0});
+        confirmation.textContent = order.message + "\nСумма заказа: " + formatMoney(order.total_price);
+        if (!dialog.open) dialog.showModal();
+    } else {
+        if (cart) renderCart(cart);
+        errorBox.scrollIntoView({block: "nearest"});
+    }
+});
 
 function addToCart(id) {
     return loadCart("/add", {product_id: id});
@@ -185,6 +256,7 @@ for (const button of addButtons) {
     button.addEventListener("click", () => addToCart(Number(button.dataset.productId)));
 }
 openerButton.addEventListener("click", () => {
+    confirmation.textContent = "";
     dialog.showModal();
     loadCart();
 });

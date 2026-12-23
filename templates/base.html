@@ -30,6 +30,20 @@
             <strong id="total"></strong>
             <button type="button" id="continue">Продолжить покупки</button>
         </div>
+        <p id="confirmation" role="status"></p>
+        <form class="order-form" method="post" hidden>
+            <label>Имя
+                <input type="text" name="name" maxlength="100" autocomplete="name" required>
+            </label>
+            <span>Укажите телефон или электронную почту.</span>
+            <label>Телефон
+                <input type="tel" name="phone" maxlength="32" autocomplete="tel">
+            </label>
+            <label>Электронная почта
+                <input type="email" name="email" maxlength="254" autocomplete="email">
+            </label>
+            <button type="submit">Оформить заказ</button>
+        </form>
     </dialog>
 </body>
 </html>
