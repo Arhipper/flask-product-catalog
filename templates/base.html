@@ -23,14 +23,15 @@
             <h2 id="cart-title">Корзина</h2>
             <button type="button" id="close-cart" aria-label="Закрыть корзину">×</button>
         </div>
+        <p id="confirmation" role="status"></p>
         <div id="items"></div>
         <p id="warning"></p>
         <p id="cart-error" role="alert" aria-live="polite"></p>
         <div class="row">
             <strong id="total"></strong>
+            <button type="button" id="retry" hidden>Повторить загрузку</button>
             <button type="button" id="continue">Продолжить покупки</button>
         </div>
-        <p id="confirmation" role="status"></p>
         <form class="order-form" method="post" hidden>
             <label>Имя
                 <input type="text" name="name" maxlength="100" autocomplete="name" required>

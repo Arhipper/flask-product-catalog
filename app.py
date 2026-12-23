@@ -148,7 +148,9 @@ def checkout():
         with closing(get_connection()) as connection:
             result = create_order(connection, cart, customer)
     except ValueError as exc:
-        return api_error(str(exc), 409 if cart else 400)
+        if not cart:
+            return api_error(str(exc), 400, code="empty_cart")
+        return api_error(str(exc), 409)
     except sqlite3.Error as exc:
         code = getattr(exc, "sqlite_errorcode", 0) & 255
         if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
