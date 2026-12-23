@@ -5,15 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
 </head>
 <body>
     <header>
         <div class="container">
             <a href="{{ url_for('catalog') }}">Товары для дома</a>
+            <button type="button" id="open-cart">Корзина (<span id="count">0</span>)</button>
         </div>
     </header>
     <main class="container">
         {% block content %}{% endblock %}
     </main>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <dialog id="cart" aria-labelledby="cart-title">
+        <div class="row">
+            <h2 id="cart-title">Корзина</h2>
+            <button type="button" id="close-cart" aria-label="Закрыть корзину">×</button>
+        </div>
+        <div id="items"></div>
+        <p id="warning"></p>
+        <p id="cart-error" role="alert" aria-live="polite"></p>
+        <div class="row">
+            <strong id="total"></strong>
+            <button type="button" id="continue">Продолжить покупки</button>
+        </div>
+    </dialog>
 </body>
 </html>

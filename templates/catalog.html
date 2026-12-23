@@ -4,7 +4,7 @@
 
 {% block content %}
     <h1>Каталог товаров</h1>
-    <form method="get" action="{{ url_for('catalog') }}">
+    <form class="filters" method="get" action="{{ url_for('catalog') }}">
         {% for key, label, all_label, options in [
             ('category', 'Категория', 'Все категории', categories),
             ('material', 'Материал', 'Все материалы', materials)
@@ -51,10 +51,14 @@
                     {% endif %}
                     <strong>{{ product.price|money }}</strong>
                     {% if product.stock %}
-                        <span class="available">В наличии: {{ product.stock }} шт.</span>
+                        <span class="stock available">В наличии: {{ product.stock }} шт.</span>
                     {% else %}
-                        <span>Нет в наличии</span>
+                        <span class="stock">Нет в наличии</span>
                     {% endif %}
+                    <button type="button" class="add" data-product-id="{{ product.id }}"
+                            data-stock="{{ product.stock }}"{% if not product.stock %} disabled{% endif %}>
+                        {{ 'В корзину' if product.stock else 'Недоступно' }}
+                    </button>
                 </article>
             {% else %}
                 <p class="empty">Товары не найдены</p>
