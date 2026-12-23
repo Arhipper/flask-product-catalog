@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import db
 from app import app
-from catalog import get_products
+from catalog import get_filters, get_products
 from import_catalog import import_catalog
 
 
@@ -80,6 +80,41 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.rows("SELECT external_id FROM products ORDER BY external_id"),
                          [("A",), ("C",)])
 
+    def test_import_rejects_null_characters(self):
+        for key in ("external_id", "name", "category"):
+            with self.subTest(key=key), self.assertLogs(level="WARNING") as logs:
+                stats = self.load(product("A"), product("B", **{key: "x\x00y"}))
+                self.assertEqual(stats["skipped"], 1)
+                self.assertIn("нулевой символ", logs.output[0])
+
+    def test_import_skips_extreme_prices(self):
+        path = self.path.with_suffix(".json")
+        for number in ("1e999999999999999999999", "9" * 4301):
+            records = [product("A"), product("B", price="PRICE"), product("C")]
+            path.write_text(json.dumps(records).replace('"PRICE"', number), encoding="utf-8")
+            with self.assertLogs(level="WARNING"):
+                stats = import_catalog(path, self.path)
+            self.assertEqual(stats["skipped"], 1)
+            self.assertEqual(self.rows("SELECT external_id FROM products ORDER BY external_id"),
+                             [("A",), ("C",)])
+
+    def test_invalid_snapshot_preserves_catalog(self):
+        self.load(product("A"), product("B"))
+        query = "SELECT * FROM products ORDER BY id"
+        before = self.rows(query)
+        with self.assertLogs(level="WARNING"), self.assertRaises(ValueError):
+            self.load(product("A", stock=-1), product("C", price=-1))
+        self.assertEqual(self.rows(query), before)
+
+    def test_material_filter_handles_spaces(self):
+        for space in (" ", "\u202f", "\u2003", "\u00a0"):
+            with self.subTest(space=space):
+                self.load(product("A", attributes={"material": space + "Сталь" + space}))
+                _, materials = get_filters(self.conn)
+                self.assertEqual(materials, ["Сталь"])
+                response = self.client.get("/", query_string={"material": materials[0]})
+                self.assertIn("<h2>A</h2>", response.text)
+
     def test_catalog_filters_active_products(self):
         self.load(
             product("low", stock=0), product("high", price=200),
@@ -148,6 +183,7 @@ class AppTests(unittest.TestCase):
         for data in [
             {"name": " ", "phone": "1234567"}, {"name": "Анна"},
             {"name": "Анна", "phone": "abc"}, {"name": "Анна", "email": "abc"},
+            {"name": "Анна", "email": "a@---.---"}, {"name": "Анна", "email": "a@b.c/d"},
         ]:
             with self.subTest(data=data):
                 response = self.client.post("/api/orders", json=data)

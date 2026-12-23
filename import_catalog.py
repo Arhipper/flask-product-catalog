@@ -25,10 +25,18 @@ UPSERT = """
 """
 
 
+def parse_number(text):
+    try:
+        return Decimal(text) if any(c in text for c in ".eE") else int(text)
+    except (InvalidOperation, ValueError):
+        # Валидация отклонит запись, сохранив остальные товары снимка.
+        return Decimal("NaN")
+
+
 def load_catalog(path):
     try:
         with Path(path).open(encoding="utf-8-sig") as file:
-            records = json.load(file, parse_float=Decimal)
+            records = json.load(file, parse_float=parse_number, parse_int=parse_number)
     except UnicodeDecodeError as error:
         raise ValueError("ожидается файл в UTF-8") from error
     except json.JSONDecodeError as error:
@@ -53,6 +61,8 @@ def required_text(record, key):
     value = record.get(key)
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{key}: требуется непустая строка")
+    if "\x00" in value:
+        raise ValueError(f"{key}: недопустимый нулевой символ")
     check_utf8(value, key)
     return value.strip()
 
@@ -93,6 +103,9 @@ def validate_product(record):
     attributes = record.get("attributes", {})
     if not isinstance(attributes, dict):
         raise ValueError("attributes должен быть объектом")
+    material = attributes.get("material")
+    if isinstance(material, str):
+        attributes = {**attributes, "material": material.strip()}
     try:
         data = json.dumps(
             attributes, ensure_ascii=False, allow_nan=False, default=float

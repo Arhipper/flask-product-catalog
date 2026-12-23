@@ -3,6 +3,17 @@ import re
 from cart import get_cart
 
 
+def valid_email(email):
+    local, _, domain = email.partition("@")
+    if len(email) > 254 or not re.fullmatch(r"[^@\s.]+(?:\.[^@\s.]+)*", local):
+        return False
+    return "." in domain and all(
+        1 <= len(label) <= 63 and label[0] != "-" and label[-1] != "-"
+        and label.replace("-", "").isalnum()
+        for label in domain.split(".")
+    )
+
+
 def validate_customer(data):
     customer = {}
     for key in ("name", "phone", "email"):
@@ -21,8 +32,7 @@ def validate_customer(data):
     if phone and (len(phone) > 32 or not re.fullmatch(r"\+?[0-9 ()-]+", phone)
                   or not 7 <= sum(c.isdigit() for c in phone) <= 15):
         raise ValueError("Введите телефон, содержащий от 7 до 15 цифр.")
-    if email and (len(email) > 254 or not re.fullmatch(
-            r"[^@\s.]+(?:\.[^@\s.]+)*@[^@\s.]+(?:\.[^@\s.]+)+", email)):
+    if email and not valid_email(email):
         raise ValueError("Проверьте адрес электронной почты.")
     return customer
 
